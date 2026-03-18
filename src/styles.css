@@ -1,0 +1,173 @@
+/* ABSA SME Loan Platform Styles */
+:root {
+    --absa-maroon: #990000;
+    --absa-dark-maroon: #660000;
+    --absa-light-maroon: #cc3333;
+    --absa-gray-light: #f9fafb;
+    --absa-gray-medium: #f3f4f6;
+    --absa-gray-dark: #e5e7eb;
+    --absa-text-primary: #1f2937;
+    --absa-text-secondary: #4b5563;
+    --absa-border-color: #d1d5db;
+    --absa-success-green: #10b981;
+    --absa-success-dark: #059669;
+    --absa-error-red: #ef4444;
+    --absa-error-light: #fee2e2;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--absa-gray-medium);
+    background-image: linear-gradient(135deg, var(--absa-gray-dark) 25%, transparent 25%), linear-gradient(225deg, var(--absa-gray-dark) 25%, transparent 25%);
+    background-size: 40px 40px;
+    background-position: 0 0;
+    color: var(--absa-text-primary);
+}
+
+.header-gradient {
+    background: linear-gradient(90deg, var(--absa-maroon) 0%, var(--absa-dark-maroon) 100%);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+header.sticky {
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(5px);
+}
+
+/* Button styles */
+.btn-animate {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s ease-out;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.btn-animate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+.btn-animate:active {
+    transform: scale(0.98);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.btn-animate:hover i {
+    transform: translateX(4px);
+}
+
+.btn-animate i {
+    transition: transform 0.25s ease-out;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, var(--absa-light-maroon), var(--absa-maroon));
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(45deg, var(--absa-maroon), var(--absa-dark-maroon));
+}
+
+.btn-secondary {
+    background-color: white;
+    color: var(--absa-text-secondary);
+    border: 1px solid var(--absa-border-color);
+}
+
+.btn-secondary:hover {
+    background-color: var(--absa-gray-light);
+    border-color: #a0aec0;
+    color: var(--absa-text-primary);
+}
+
+.btn-animate:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05) !important;
+    background: #ccc !important;
+    border-color: #ccc !important;
+    color: #666 !important;
+}
+
+/* Mobile menu */
+.mobile-menu-container {
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.5s ease-out, opacity 0.3s ease-out;
+    overflow: hidden;
+}
+
+.mobile-menu-container.show {
+    max-height: 500px;
+    opacity: 1;
+}
+
+/* Card styles */
+.stat-card {
+    background-color: white;
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Table action links */
+.table-action-link {
+    transition: color 0.2s ease;
+}
+
+/* Chatbot styling (retained from original) */
+#chatbot-window {
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+#chat-messages {
+    scrollbar-width: thin;
+}
+
+#chat-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+#chat-messages::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+#chat-messages::-webkit-scrollbar-thumb {
+    background: var(--absa-maroon);
+    border-radius: 3px;
+}
+
+/* Button animations (retained from original) */
+.btn-pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(204, 51, 51, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(204, 51, 51, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(204, 51, 51, 0);
+    }
+}

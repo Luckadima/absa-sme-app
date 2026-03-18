@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SME Credit Scores</title>
+    <!-- Tailwind CSS CDN for basic styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Plotly.js CDN for interactive charts -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            font-family: "Inter", sans-serif;
+            display: flex;
+            flex-direction: column; /* Arrange content vertically */
+            justify-content: flex-start; /* Align content to the top */
+            align-items: center; /* Center content horizontally */
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 1200px; /* Increased max-width to accommodate multiple gauges */
+            width: 100%;
+            text-align: center;
+            margin-bottom: 20px; /* Space below the main container */
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        /* Container for multiple gauges, using CSS Grid for responsive layout */
+        #gauges-container {
+            display: grid;
+            /* Responsive grid: 1 column on small screens, 2 on medium, 3 on large */
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px; /* Space between gauges */
+            width: 100%;
+            max-width: 1200px; /* Ensure it doesn't exceed main container's width */
+            padding: 20px;
+            box-sizing: border-box;
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .gauge-item {
+            /* Each gauge will be rendered inside a div with this class */
+            width: 100%;
+            height: 300px; /* Fixed height for each individual gauge */
+            display: flex; /* Use flex to center gauge title if needed */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">SME Credit Scores</h1>
+        <div id="loading-message" class="text-center text-gray-600 mt-4">
+            Fetching credit scores...
+        </div>
+    </div>
+
+    <!-- This container will hold all the dynamically generated gauge charts -->
+    <div id="gauges-container">
+        <!-- Individual gauge charts will be inserted here by JavaScript -->
+    </div>
+
+    <script type="module">
+        /**
+         * Asynchronously fetches individual credit scores from the Flask backend
+         * and renders a gauge chart for each.
+         */
+        async function fetchCreditScoresAndDisplayGauges() {
+            const loadingMessage = document.getElementById('loading-message');
+            const gaugesContainer = document.getElementById('gauges-container');
+            loadingMessage.textContent = "Fetching credit scores...";
+            gaugesContainer.innerHTML = ''; // Clear previous gauges if any
+
+            let creditScores = []; // Array to hold fetched scores
+
+            try {
+                // Make a fetch request to the new Flask backend endpoint
+                const response = await fetch('http://127.0.0.1:5000/get_credit_scores');
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data && Array.isArray(data.credit_scores)) {
+                    creditScores = data.credit_scores;
+                    loadingMessage.textContent = `Displaying ${creditScores.length} credit scores.`;
+                } else {
+                    loadingMessage.textContent = "Error: Invalid data received from server.";
+                    console.error("Invalid data received:", data);
+                    return;
+                }
+
+            } catch (error) {
+                loadingMessage.textContent = "Error connecting to backend. Is the Flask server running?";
+                console.error("Fetch error:", error);
+                return; // Stop execution if fetch fails
+            }
+
+            // Render a gauge for each fetched credit score
+            if (creditScores.length === 0) {
+                loadingMessage.textContent = "No credit scores available to display.";
+                return;
+            }
+
+            creditScores.forEach((score, index) => {
+                // Create a new div for each gauge
+                const gaugeDiv = document.createElement('div');
+                gaugeDiv.id = `gauge-${index}`; // Unique ID for each gauge div
+                gaugeDiv.classList.add('gauge-item'); // Add class for styling
+                gaugesContainer.appendChild(gaugeDiv);
+
+                // Define the Plotly data for this individual gauge
+                const chartData = [
+                    {
+                        domain: { x: [0, 1], y: [0, 1] },
+                        value: score, // Use the individual score
+                        title: { text: `SME Credit Score ${index + 1}`, font: { size: 18 } }, // Dynamic title
+                        type: "indicator",
+                        mode: "gauge+number",
+                        gauge: {
+                            axis: { range: [300, 850], tickwidth: 1, tickcolor: "black" },
+                            bar: { color: "black" },
+                            steps: [
+                                { range: [300, 421], color: "red", name: "Subprime" },
+                                { range: [421, 580], color: "orange", name: "Fair" },
+                                { range: [580, 640], color: "yellow", name: "Average" },
+                                { range: [640, 720], color: "green", name: "Good" },
+                                { range: [720, 850], color: "darkgreen", name: "Excellent" }
+                            ],
+                            threshold: {
+                                line: { color: "black", width: 4 },
+                                thickness: 0.75,
+                                value: score // Threshold is the current score
+                            }
+                        }
+                    }
+                ];
+
+                // Define the layout for this individual gauge
+                const layout = {
+                    margin: { l: 10, r: 10, t: 30, b: 10 }, // Smaller margins for individual gauges
+                    paper_bgcolor: "white",
+                    font: { color: "darkblue", family: "Inter" }
+                };
+
+                // Render the gauge chart in its specific div
+                Plotly.newPlot(gaugeDiv.id, chartData, layout);
+            });
+        }
+
+        // Call the function when the window loads
+        window.onload = fetchCreditScoresAndDisplayGauges;
+    </script>
+</body>
+</html>
